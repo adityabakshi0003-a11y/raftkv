@@ -144,6 +144,15 @@ type Message struct {
 	Snapshot   Snapshot
 }
 
+// Status is a point-in-time summary of a node's Raft state, returned by
+// Node.Status for health endpoints and tests.
+type Status struct {
+	ID     uint64
+	Term   uint64
+	State  State
+	Leader uint64 // 0 = unknown
+}
+
 // Storage is the durability contract implemented by internal/wal. The raft
 // core calls it to load initial state at boot and mirrors every Ready to it.
 type Storage interface {
