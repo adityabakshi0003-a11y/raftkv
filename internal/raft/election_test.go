@@ -267,9 +267,14 @@ func TestVoteRequiresUpToDateLog(t *testing.T) {
 	if !hasRejectResp(c, 2, 3) {
 		t.Fatal("candidate with a shorter log was not rejected")
 	}
-	// A candidate at least as up to date is granted (vote resets on term bump).
+	// A candidate at least as up to date is granted (vote resets on term
+	// bump). The candidate mirrors node 2's real last entry: with randomized
+	// election timeouts the winning term is not always 1, so the committed
+	// entry's term must be read from the log, not assumed.
 	vt := h2.node.Status().Term + 1
-	if err := h2.node.Step(Message{Type: MsgVote, From: 3, To: 2, Term: vt, LogTerm: 1, Index: 1}); err != nil {
+	candTerm := h2.node.raftLog.lastTerm()
+	candIndex := h2.node.raftLog.lastIndex()
+	if err := h2.node.Step(Message{Type: MsgVote, From: 3, To: 2, Term: vt, LogTerm: candTerm, Index: candIndex}); err != nil {
 		t.Fatalf("step vote: %v", err)
 	}
 	h2.pump()

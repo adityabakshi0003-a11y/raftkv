@@ -168,8 +168,10 @@ func TestAppRejectOnDivergentLogBacktracks(t *testing.T) {
 	c.restart(laggard)
 	c.discardInbox(leader)
 	c.discardInbox(laggard)
-	if err := c.host(leader).node.Step(Message{Type: MsgAppResp, From: laggard, To: leader,
-		Term: term, Index: 5, Reject: true, RejectHint: 2}); err != nil {
+	if err := c.host(leader).node.Step(Message{
+		Type: MsgAppResp, From: laggard, To: leader,
+		Term: term, Index: 5, Reject: true, RejectHint: 2,
+	}); err != nil {
 		t.Fatalf("step reject: %v", err)
 	}
 	rd := c.host(leader).node.Ready()
@@ -189,8 +191,10 @@ func TestAppRejectOnDivergentLogBacktracks(t *testing.T) {
 
 	// Hint 0 (empty follower log): clamp to 1 and resend the whole log.
 	c.discardInbox(leader)
-	if err := c.host(leader).node.Step(Message{Type: MsgAppResp, From: laggard, To: leader,
-		Term: term, Index: 5, Reject: true, RejectHint: 0}); err != nil {
+	if err := c.host(leader).node.Step(Message{
+		Type: MsgAppResp, From: laggard, To: leader,
+		Term: term, Index: 5, Reject: true, RejectHint: 0,
+	}); err != nil {
 		t.Fatalf("step reject with zero hint: %v", err)
 	}
 	rd = c.host(leader).node.Ready()

@@ -153,8 +153,10 @@ func BenchmarkStepMsgApp(b *testing.B) {
 		base := uint64(i)*perMsg + 1
 		ents := make([]Entry, perMsg)
 		for j := range ents {
-			ents[j] = Entry{Index: base + uint64(j), Term: 1, Type: EntryNormal,
-				Data: benchProposeData(j)}
+			ents[j] = Entry{
+				Index: base + uint64(j), Term: 1, Type: EntryNormal,
+				Data: benchProposeData(j),
+			}
 		}
 		msg := Message{
 			Type: MsgApp, From: 1, To: 2, Term: 1,

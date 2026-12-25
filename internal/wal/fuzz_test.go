@@ -151,7 +151,6 @@ func fuzzReplaySegment(t *testing.T, data []byte) {
 	// The replay path must never panic (this comment is the contract; a
 	// panic would fail the fuzz run itself) and must never hang: the
 	// decoder consumes strictly bounded input per record.
-
 	if err != nil {
 		// An error is a legitimate outcome (mid-file corruption etc.) —
 		// but partial results must still be contiguous and valid.

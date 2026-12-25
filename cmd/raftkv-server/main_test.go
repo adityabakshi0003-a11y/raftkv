@@ -154,8 +154,10 @@ func TestServerFlagsParsing(t *testing.T) {
 		{name: "bad flag name", args: []string{"-nope"}, wantErr: "flag provided but not defined"},
 		{
 			name: "complete invocation accepted",
-			args: []string{"-addr", "127.0.0.1:7001", "-id", "1", "-data-dir", "/tmp/x",
-				"-peer", "1=http://127.0.0.1:7001", "-peer", "2=http://127.0.0.1:7002"},
+			args: []string{
+				"-addr", "127.0.0.1:7001", "-id", "1", "-data-dir", "/tmp/x",
+				"-peer", "1=http://127.0.0.1:7001", "-peer", "2=http://127.0.0.1:7002",
+			},
 		},
 	}
 

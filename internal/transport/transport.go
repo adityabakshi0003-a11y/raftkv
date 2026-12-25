@@ -179,7 +179,9 @@ func (s *sender) run(cfg Config, id uint64, timeout time.Duration, closeCh <-cha
 		case <-closeCh:
 			return
 		case msg := <-s.queue:
-			s.post(cfg, id, url, timeout, msg)
+			// Errors are intentionally unlogged: raft retries via heartbeats,
+			// and a partitioned peer times out once per heartbeat at worst.
+			_ = s.post(cfg, id, url, timeout, msg)
 		}
 	}
 }

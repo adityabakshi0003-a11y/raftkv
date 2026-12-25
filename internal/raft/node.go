@@ -564,15 +564,19 @@ func (n *Node) handleAppend(m Message) {
 		// Out of range: the prefix index is beyond our log. The reject hint
 		// is our last index so the leader can jump straight to the append
 		// point instead of walking back one entry at a time.
-		n.send(Message{Type: MsgAppResp, Term: n.term, From: n.id, To: m.From,
-			Index: m.Index, Reject: true, RejectHint: n.raftLog.lastIndex()})
+		n.send(Message{
+			Type: MsgAppResp, Term: n.term, From: n.id, To: m.From,
+			Index: m.Index, Reject: true, RejectHint: n.raftLog.lastIndex(),
+		})
 		return
 	}
 	if !n.raftLog.matchTerm(m.Index, m.LogTerm) {
 		// Conflicting prefix (including an index inside our compacted
 		// region, which cannot be verified): reject with our last index.
-		n.send(Message{Type: MsgAppResp, Term: n.term, From: n.id, To: m.From,
-			Index: m.Index, Reject: true, RejectHint: n.raftLog.lastIndex()})
+		n.send(Message{
+			Type: MsgAppResp, Term: n.term, From: n.id, To: m.From,
+			Index: m.Index, Reject: true, RejectHint: n.raftLog.lastIndex(),
+		})
 		return
 	}
 	lastNew := n.raftLog.append(m.Index, m.Entries...)
@@ -675,8 +679,10 @@ func (n *Node) handleHeartbeatResp(m Message) {
 		n.nextIndex[p] = probe + 1
 		if probe > 0 {
 			t, _ := n.raftLog.term(probe)
-			n.send(Message{Type: MsgApp, Term: n.term, From: n.id, To: p,
-				LogTerm: t, Index: probe, Commit: n.raftLog.committed})
+			n.send(Message{
+				Type: MsgApp, Term: n.term, From: n.id, To: p,
+				LogTerm: t, Index: probe, Commit: n.raftLog.committed,
+			})
 			return
 		}
 		n.sendAppend(p) // follower log empty: send from index 1
@@ -735,8 +741,10 @@ func (n *Node) sendAppend(to uint64) {
 			hi = next + msgAppBatch - 1
 		}
 		ents := n.raftLog.entriesFrom(next, hi)
-		n.send(Message{Type: MsgApp, Term: n.term, From: n.id, To: to,
-			LogTerm: prevTerm, Index: next - 1, Commit: n.raftLog.committed, Entries: ents})
+		n.send(Message{
+			Type: MsgApp, Term: n.term, From: n.id, To: to,
+			LogTerm: prevTerm, Index: next - 1, Commit: n.raftLog.committed, Entries: ents,
+		})
 		return
 	}
 	// next is past our log end: probe the follower at our last index to
@@ -745,8 +753,10 @@ func (n *Node) sendAppend(to uint64) {
 	// holding a foreign suffix learns about our last index even when its
 	// reported extent equals ours.
 	if n.matchIndex[to] < n.raftLog.lastIndex() || nextIndexUnknown(n.nextIndex, to) {
-		n.send(Message{Type: MsgApp, Term: n.term, From: n.id, To: to,
-			LogTerm: n.raftLog.lastTerm(), Index: n.raftLog.lastIndex(), Commit: n.raftLog.committed})
+		n.send(Message{
+			Type: MsgApp, Term: n.term, From: n.id, To: to,
+			LogTerm: n.raftLog.lastTerm(), Index: n.raftLog.lastIndex(), Commit: n.raftLog.committed,
+		})
 	}
 }
 
@@ -774,8 +784,10 @@ func (n *Node) bcastHeartbeat() {
 		if p == n.id {
 			continue
 		}
-		n.send(Message{Type: MsgHeartbeat, Term: n.term, From: n.id, To: p,
-			Index: n.raftLog.lastIndex(), Commit: n.raftLog.committed})
+		n.send(Message{
+			Type: MsgHeartbeat, Term: n.term, From: n.id, To: p,
+			Index: n.raftLog.lastIndex(), Commit: n.raftLog.committed,
+		})
 	}
 }
 

@@ -768,7 +768,6 @@ type replayResult struct {
 // index within segFiles at which they start. Remnant segments and every
 // later segment are left unscanned for the caller to remove.
 func replaySegments(dir string, segFiles []segmentFile, snap raft.Snapshot) (res replayResult, staleFrom int, err error) {
-	staleFrom = -1
 	rp := &replayer{dir: dir, snap: snap, res: &res}
 	for si := range segFiles {
 		stale, err := rp.scanSegment(segFiles[si], si, si == len(segFiles)-1)

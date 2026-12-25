@@ -406,10 +406,10 @@ func (h *testHost) compactAt(idx uint64) {
 
 // sentMsgs returns every message of the given type the cluster recorded,
 // optionally filtered by sender and receiver (0 = wildcard).
-func (c *testCluster) sentMsgs(typ MessageType, from, to uint64) []Message {
+func (c *testCluster) sentMsgs(want MessageType, from, to uint64) []Message {
 	var out []Message
 	for _, m := range c.sent {
-		if m.Type != typ {
+		if m.Type != want {
 			continue
 		}
 		if from != 0 && m.From != from {
