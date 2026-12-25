@@ -86,13 +86,6 @@ func (s *testStorage) FirstIndex() uint64 {
 	return 1
 }
 
-// durableEntries returns a copy of the retained durable entries (for assertions).
-func (s *testStorage) durableEntries() []Entry {
-	out := make([]Entry, len(s.entries))
-	copy(out, s.entries)
-	return out
-}
-
 // entryAt returns the durable entry at index, or ok=false when absent.
 func (s *testStorage) entryAt(index uint64) (Entry, bool) {
 	for _, e := range s.entries {
@@ -346,9 +339,7 @@ func (h *testHost) process(rd Ready) {
 			h.t.Fatalf("node %d: send %v: %v", h.id, m.Type, err)
 		}
 	}
-	for _, e := range rd.CommittedEntries {
-		h.applied = append(h.applied, e)
-	}
+	h.applied = append(h.applied, rd.CommittedEntries...)
 	h.node.Advance()
 }
 

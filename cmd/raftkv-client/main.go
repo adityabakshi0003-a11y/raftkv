@@ -40,7 +40,7 @@ func main() {
 // returns the exit code with any error.
 func run(args []string) (int, error) {
 	if len(args) == 0 {
-		return exitUsage, errors.New("usage: raftkv-client [flags] <get|put|delete|status> ...")
+		return exitUsage, errors.New("raftkv-client: usage: raftkv-client [flags] get|put|delete|status")
 	}
 	fs := flag.NewFlagSet("raftkv-client", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)

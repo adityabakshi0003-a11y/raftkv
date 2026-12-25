@@ -379,14 +379,6 @@ func oneOther(c *testCluster, id uint64) uint64 {
 	return a
 }
 
-func theOther(c *testCluster, id, except uint64) uint64 {
-	a, b := otherIDs(c, id)
-	if a == except {
-		return b
-	}
-	return a
-}
-
 // assertProbeFlow verifies, in the sends recorded after mark, that the leader
 // sent the laggard a MsgApp anchored at prev=hint carrying the entries of
 // the full range (nextPrev is the expected prevIndex of that message).
@@ -405,36 +397,6 @@ func assertProbeFlow(t *testing.T, c *testCluster, mark int, leader, laggard, hi
 	}
 	if app.Entries[len(app.Entries)-1].Index != nextPrev {
 		t.Fatalf("catch-up MsgApp covers up to index %d, want %d", app.Entries[len(app.Entries)-1].Index, nextPrev)
-	}
-}
-
-// assertBacktrackFlow verifies, in the sends recorded after mark, the
-// sequence: empty probe MsgApp at prevIndex -> rejecting MsgAppResp with the
-// follower's last index as hint -> a MsgApp anchored at the hint+1.
-func assertBacktrackFlow(t *testing.T, c *testCluster, mark int, leader, laggard, hint, nextPrev uint64) {
-	t.Helper()
-	var probe, resp, retry *Message
-	for _, m := range c.sent[mark:] {
-		switch {
-		case probe == nil && m.Type == MsgApp && m.To == laggard && m.From == leader &&
-			m.Index == nextPrev && len(m.Entries) == 0:
-			probe = &m
-		case probe != nil && resp == nil && m.Type == MsgAppResp && m.From == laggard &&
-			m.To == leader && m.Reject && m.RejectHint == hint:
-			resp = &m
-		case resp != nil && retry == nil && m.Type == MsgApp && m.To == laggard &&
-			m.From == leader && m.Index == hint:
-			retry = &m
-		}
-	}
-	if probe == nil {
-		t.Fatalf("no empty probe MsgApp(prev=%d) to node %d after heal", nextPrev, laggard)
-	}
-	if resp == nil {
-		t.Fatalf("no rejecting MsgAppResp(hint=%d) from node %d", hint, laggard)
-	}
-	if retry == nil {
-		t.Fatalf("leader did not retry at prev=%d after the hint", hint)
 	}
 }
 

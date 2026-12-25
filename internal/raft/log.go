@@ -54,9 +54,6 @@ func newRaftLog(snap Snapshot, entries []Entry, committed uint64) (*raftLog, err
 	}, nil
 }
 
-// firstIndex is the index of the first retained (non-snapshot) entry.
-func (l *raftLog) firstIndex() uint64 { return l.snapshot.Index + 1 }
-
 // lastIndex is the index of the newest entry; the snapshot floor when the
 // retained tail is empty, and 0 for a completely empty log.
 func (l *raftLog) lastIndex() uint64 {

@@ -32,19 +32,6 @@ func testConfig(t *testing.T, id uint64, dataDir string, peers map[uint64]string
 	}
 }
 
-// startServer creates a Server and serves its HTTP API on a real listener
-// in a background goroutine.
-func startServer(t *testing.T, cfg Config) *Server {
-	t.Helper()
-	s, err := New(cfg)
-	if err != nil {
-		t.Fatalf("new server %d: %v", cfg.ID, err)
-	}
-	go func() { _ = s.ListenAndServe() }()
-	t.Cleanup(func() { _ = s.Close() })
-	return s
-}
-
 // waitLeader polls the server's Status until it is a leader or the timeout
 // expires. Bounded polling is the sanctioned test synchronization.
 func waitLeader(t *testing.T, s *Server, timeout time.Duration) Status {
@@ -722,7 +709,7 @@ func TestPutRedirectPreservesMethod(t *testing.T) {
 	if leader == nil {
 		t.Fatal("no leader elected")
 	}
-	follower = waitFollower(t, servers, deadline.Sub(time.Now()))
+	follower = waitFollower(t, servers, time.Until(deadline))
 
 	client := &http.Client{Timeout: 10 * time.Second}
 	req, _ := http.NewRequest(http.MethodPut, serverURL(follower)+"/kv/keepmethod", strings.NewReader("payload"))

@@ -625,10 +625,7 @@ func isClosedListener(err error) bool {
 		return false
 	}
 	var opErr *net.OpError
-	if errors.As(err, &opErr) {
-		return true
-	}
-	return false
+	return errors.As(err, &opErr)
 }
 
 // Close stops the HTTP server, the host loop, the transport, and the WAL.
