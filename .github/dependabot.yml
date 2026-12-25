@@ -1,0 +1,20 @@
+# Dependabot keeps the CI tooling current. The gomod ecosystem is tracked
+# even though the project is stdlib-only: if a third-party requirement ever
+# sneaks into go.mod, Dependabot surfaces it as an update PR that review can
+# simply reject.
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore

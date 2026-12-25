@@ -1,0 +1,18 @@
+{
+  // markdownlint-cli2 configuration. CI pins the tool to v0.17.1 and runs:
+  //   markdownlint-cli2 "**/*.md" "!node_modules/**"
+  "config": {
+    // Line length: badges, URLs and reference-style links are naturally long.
+    "MD013": false,
+    // Inline HTML: shields.io badge markup and footnote-style callouts.
+    "MD033": false
+  },
+  "globs": ["**/*.md"],
+  "ignores": [
+    // docs/SPEC.md is the binding implementation contract and deliberately
+    // off-limits for linter-driven edits; its layout and on-disk-format
+    // fences intentionally carry no language tag (MD040), so the file is
+    // excluded instead of bending the SPEC to a style rule.
+    "docs/SPEC.md"
+  ]
+}
