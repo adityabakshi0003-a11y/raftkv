@@ -1,0 +1,21 @@
+# Binaries
+/raftkv-server
+/raftkv-client
+/bin/
+/dist/
+
+# Test artifacts
+*.out
+*.test
+coverage/
+fuzz/
+
+# Runtime data (local dev clusters)
+/data/
+/data*/
+*.log
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
