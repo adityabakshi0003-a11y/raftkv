@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -203,10 +204,12 @@ func (c *Client) do(ctx context.Context, method, path string, body []byte, out *
 			return nil
 		}
 		lastErr = err
-		if !errors.Is(err, errRetryable) {
+		var ue *url.Error
+		if !errors.Is(err, errRetryable) && !errors.As(err, &ue) {
 			return err
 		}
-		// A 503 means the cluster has no leader for us yet: rediscover.
+		// A 503 (no leader known yet) or an unreachable target (peer
+		// down, leader stopped): fail over via leader discovery.
 		if len(c.opts.DiscoverPeers) > 0 {
 			if leader := c.discoverLeader(ctx); leader != "" {
 				c.target = leader

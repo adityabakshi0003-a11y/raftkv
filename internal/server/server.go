@@ -339,16 +339,29 @@ func (s *Server) handleReadyBatches() {
 	s.logger.Printf("node %d: ready loop did not settle in %d batches", s.cfg.ID, maxBatches)
 }
 
+// stopFatal shuts the host loop down after an unrecoverable storage
+// error. Persisting the current Ready failed, so acknowledging or
+// building on it would violate persisted-before-send; the node fails
+// silent (fail-stop) until an operator restarts it from the WAL.
+// Idempotent: it shares Close's stopOnce.
+func (s *Server) stopFatal() {
+	s.stopOnce.Do(func() { close(s.stopCh) })
+}
+
 // processReady executes the SPEC §3.2 host contract for one Ready batch:
 // snapshot restore, hard state, entries, messages, apply, advance.
 func (s *Server) processReady(rd raft.Ready) {
 	// 1. Snapshot first: restore the state machine and durable storage.
 	if !rd.Snapshot.IsZero() {
 		if err := s.st.Restore(rd.Snapshot.Data); err != nil {
-			s.logger.Printf("node %d: restore snapshot: %v", s.cfg.ID, err)
+			s.logger.Printf("node %d: fatal: restore snapshot: %v", s.cfg.ID, err)
+			s.stopFatal()
+			return
 		}
 		if err := s.walLog.SaveSnapshot(rd.Snapshot); err != nil {
-			s.logger.Printf("node %d: save snapshot: %v", s.cfg.ID, err)
+			s.logger.Printf("node %d: fatal: save snapshot: %v", s.cfg.ID, err)
+			s.stopFatal()
+			return
 		}
 		s.compactSnapshot(rd.Snapshot.Index)
 		s.node.Compacted(compactIndex(rd.Snapshot.Index))
@@ -363,13 +376,17 @@ func (s *Server) processReady(rd raft.Ready) {
 	// 2. Hard state before entries before messages (durability ordering).
 	if !rd.HardState.IsZero() {
 		if err := s.walLog.SaveHardState(rd.HardState); err != nil {
-			s.logger.Printf("node %d: save hard state: %v", s.cfg.ID, err)
+			s.logger.Printf("node %d: fatal: save hard state: %v", s.cfg.ID, err)
+			s.stopFatal()
+			return
 		}
 	}
 	// 3. Entries.
 	if len(rd.Entries) > 0 {
 		if err := s.walLog.AppendEntries(rd.Entries); err != nil {
-			s.logger.Printf("node %d: append entries: %v", s.cfg.ID, err)
+			s.logger.Printf("node %d: fatal: append entries: %v", s.cfg.ID, err)
+			s.stopFatal()
+			return
 		}
 		s.logTail = rd.Entries[len(rd.Entries)-1].Index
 	}
@@ -524,7 +541,8 @@ func (s *Server) takeSnapshot(index, term uint64) {
 	}
 	snap := raft.Snapshot{Index: index, Term: term, Data: data}
 	if err := s.walLog.SaveSnapshot(snap); err != nil {
-		s.logger.Printf("node %d: save snapshot: %v", s.cfg.ID, err)
+		s.logger.Printf("node %d: fatal: save snapshot: %v", s.cfg.ID, err)
+		s.stopFatal()
 		return
 	}
 	s.compactSnapshot(index)

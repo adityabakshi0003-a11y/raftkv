@@ -45,6 +45,13 @@ func (rd Ready) empty() bool {
 // single RPC dominates the wire.
 const msgAppBatch = 64
 
+// maxMsgAppBytes caps the entry payload bytes packed into one MsgApp. The
+// HTTP transport decodes /raft/msg bodies up to 16 MiB; a catch-up batch
+// of large entries (values up to 1 MiB) must stay under that limit or the
+// follower would reject the decode and stall on the same oversized batch
+// forever. 12 MiB leaves headroom for JSON framing.
+const maxMsgAppBytes = 12 << 20
+
 // Node is a single Raft participant. It is a tick-driven, lock-protected
 // core: it never reads the wall clock and performs no I/O. The host drives
 // it with Tick (logical time), Step (inbound messages), and the
@@ -741,6 +748,17 @@ func (n *Node) sendAppend(to uint64) {
 			hi = next + msgAppBatch - 1
 		}
 		ents := n.raftLog.entriesFrom(next, hi)
+		// Trim the batch to the byte budget: at least one entry always
+		// ships so progress is guaranteed; the rest follow in the next
+		// batch.
+		total := 0
+		for i := range ents {
+			total += len(ents[i].Data)
+			if total > maxMsgAppBytes && i > 0 {
+				ents = ents[:i]
+				break
+			}
+		}
 		n.send(Message{
 			Type: MsgApp, Term: n.term, From: n.id, To: to,
 			LogTerm: prevTerm, Index: next - 1, Commit: n.raftLog.committed, Entries: ents,

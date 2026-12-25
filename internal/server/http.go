@@ -1,6 +1,7 @@
 package server
 
 import (
+	"crypto/subtle"
 	"encoding/json"
 	"errors"
 	"io"
@@ -163,7 +164,7 @@ func (s *Server) proposeApply(w http.ResponseWriter, r *http.Request, cmd []byte
 // the shared token, decodes one message and steps it into the node.
 func (s *Server) handleRaftMsg(w http.ResponseWriter, r *http.Request) {
 	if s.cfg.RaftToken != "" {
-		if r.Header.Get("X-Raft-Token") != s.cfg.RaftToken {
+		if subtle.ConstantTimeCompare([]byte(r.Header.Get("X-Raft-Token")), []byte(s.cfg.RaftToken)) != 1 {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusUnauthorized)
 			_, _ = w.Write([]byte("{}"))
@@ -215,7 +216,10 @@ func (s *Server) redirectToLeader(w http.ResponseWriter, r *http.Request, leader
 		_, _ = w.Write([]byte("{}"))
 		return
 	}
-	loc := strings.TrimSuffix(base, "/") + r.URL.Path
+	// EscapedPath keeps the key percent-encoded: the decoded r.URL.Path
+	// would turn a/b into two segments (the leader mux then 404s) and put
+	// raw reserved characters into the Location header.
+	loc := strings.TrimSuffix(base, "/") + r.URL.EscapedPath()
 	if r.URL.RawQuery != "" {
 		loc += "?" + r.URL.RawQuery
 	}
