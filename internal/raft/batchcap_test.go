@@ -21,10 +21,14 @@ func TestMsgAppBundleByteCapped(t *testing.T) {
 	// full catch-up batch to it (heartbeats alone would probe empty).
 	lag := otherFollower(c, leader)
 	hl := c.host(lag)
-	hl.node.Step(Message{Type: MsgAppResp, Term: h.node.Status().Term, From: leader, To: lag, Index: 0, Reject: true, RejectHint: 1})
+	if err := hl.node.Step(Message{Type: MsgAppResp, Term: h.node.Status().Term, From: leader, To: lag, Index: 0, Reject: true, RejectHint: 1}); err != nil {
+		t.Fatalf("step reject: %v", err)
+	}
 	hl.pump()
 	mark := len(c.sent)
-	c.host(leader).node.Step(Message{Type: MsgHeartbeatResp, Term: h.node.Status().Term, From: lag, To: leader})
+	if err := c.host(leader).node.Step(Message{Type: MsgHeartbeatResp, Term: h.node.Status().Term, From: lag, To: leader}); err != nil {
+		t.Fatalf("step heartbeat resp: %v", err)
+	}
 	c.host(leader).pump()
 
 	worst, n := 0, 0

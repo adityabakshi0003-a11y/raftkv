@@ -204,8 +204,8 @@ func (c *Client) do(ctx context.Context, method, path string, body []byte, out *
 			return nil
 		}
 		lastErr = err
-		var ue *url.Error
-		if !errors.Is(err, errRetryable) && !errors.As(err, &ue) {
+		var urlErr *url.Error
+		if !errors.Is(err, errRetryable) && !errors.As(err, &urlErr) {
 			return err
 		}
 		// A 503 (no leader known yet) or an unreachable target (peer

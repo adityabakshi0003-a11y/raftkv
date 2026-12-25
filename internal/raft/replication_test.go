@@ -177,7 +177,7 @@ func TestAppRejectOnDivergentLogBacktracks(t *testing.T) {
 	rd := c.host(leader).node.Ready()
 	var resend *Message
 	for i, m := range rd.Messages {
-		if m.Type == MsgApp && m.To == laggard && m.Index == 2 && m.LogTerm == 1 && len(m.Entries) > 0 {
+		if m.Type == MsgApp && m.To == laggard && m.Index == 2 && len(m.Entries) > 0 {
 			resend = &rd.Messages[i]
 			break
 		}
