@@ -1,0 +1,19 @@
+---
+# yamllint configuration (CI pins yamllint to 1.35.1 and runs `yamllint .`).
+#
+# Relaxations, all deliberate:
+# - line-length: GitHub Actions and Dependabot files carry long URLs,
+#   descriptions and shell blocks; folding them would hurt readability.
+# - truthy: YAML 1.1 wants unquoted "on" in workflow files to be a boolean.
+#   GitHub Actions itself, PyYAML 1.1 and 1.2 parsers all handle the quoted
+#   form fine, so ci.yml quotes it AND this rule skips key checks as a
+#   second line of defense.
+# - document-start: the "---" marker is noise for the small configs in this
+#   repository (this file keeps one for yamllint's own parser preferences).
+extends: default
+
+rules:
+  line-length: disable
+  truthy:
+    check-keys: false
+  document-start: disable

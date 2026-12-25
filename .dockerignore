@@ -1,0 +1,31 @@
+# The build context is exactly what the Dockerfile copies: go.mod, cmd/, internal/.
+# Everything else stays out to keep builds fast and images reproducible.
+
+# Version control and CI metadata
+.git
+.github
+.gitignore
+.gitattributes
+
+# Runtime data from local dev clusters
+data/
+data*/
+
+# Build outputs
+dist/
+bin/
+coverage.out
+*.test
+fuzz/
+
+# Docs, ops tooling and editor state (not needed inside the image)
+*.md
+docs/
+scripts/
+Makefile
+LICENSE
+Dockerfile
+.dockerignore
+.idea/
+.vscode/
+.DS_Store

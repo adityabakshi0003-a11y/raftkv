@@ -1,0 +1,47 @@
+# golangci-lint configuration. CI pins the tool to v1.62.2
+# (golangci/golangci-lint-action@v6 with version: v1.62.2); this file uses
+# the v1 config format on purpose - it is NOT the v2 ("version: '2'")
+# schema, which that release would reject.
+#
+# Enabled linters: the v1 defaults (errcheck, gosimple, govet, ineffassign,
+# staticcheck, unused) plus misspell, revive and gofmt. Nothing project-
+# specific is excluded: the codebase is small, stdlib-only, and held to the
+# style rules in docs/SPEC.md section 12.
+
+run:
+  timeout: 5m
+
+linters:
+  enable:
+    - errcheck
+    - govet
+    - staticcheck
+    - unused
+    - gosimple
+    - ineffassign
+    - misspell
+    - revive
+    - gofmt
+
+linters-settings:
+  revive:
+    # The classic revive default set, spelled out to keep the contract
+    # explicit. "exported" enforces SPEC section 12: every exported symbol
+    # carries a doc comment that starts with the symbol name.
+    rules:
+      - name: blank-imports
+      - name: context-as-argument
+      - name: context-keys-type
+      - name: error-return
+      - name: error-strings
+      - name: errorf
+      - name: exported
+      - name: increment-decrement
+      - name: indent-error-flow
+      - name: range
+      - name: receiver-naming
+      - name: time-naming
+      - name: unexported-return
+      - name: unreachable-code
+      - name: var-declaration
+      - name: var-naming

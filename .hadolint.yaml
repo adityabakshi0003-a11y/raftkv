@@ -1,0 +1,10 @@
+# hadolint configuration. CI pins hadolint to v2.12.0 (binary download with
+# a sha256 check) and runs `hadolint Dockerfile`.
+#
+# The Dockerfile is written to be clean by construction: pinned base images
+# (golang:1.23.4-alpine3.21, distroless static-debian12:nonroot), no apk
+# installs (so DL3018 is not triggered and not ignored), no curl in RUN,
+# and a single build RUN layer. Nothing needs to be ignored today.
+ignored: []
+
+failure-threshold: warning

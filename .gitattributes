@@ -1,0 +1,36 @@
+# Normalize everything to LF in the repository and check out LF everywhere,
+# including on Windows (the Makefile needs tabs and the shell scripts need
+# LF endings to run under Git Bash). Binary assets are excluded from the
+# text transformations below.
+* text=auto eol=lf
+
+# Shell scripts and build files must never get CRLF endings.
+*.sh text eol=lf
+Makefile text eol=lf
+
+# Windows batch files are the one legitimate CRLF case.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary exceptions: never normalize, never diff as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.gz binary
+*.tgz binary
+*.zip binary
+*.7z binary
+*.exe binary
+*.dll binary
+*.so binary
+*.dylib binary
+*.a binary
+*.o binary
+*.bin binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
