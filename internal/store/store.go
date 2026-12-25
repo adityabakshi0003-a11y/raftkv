@@ -102,6 +102,9 @@ func DecodeCommand(data []byte) (op Op, key, value string, err error) {
 
 	kl := int(binary.LittleEndian.Uint16(data[len8 : len8+len16]))
 	rest := data[len8+len16:]
+	if kl == 0 {
+		return 0, "", "", fmt.Errorf("%w: empty key", ErrInvalidCommand)
+	}
 	if kl > MaxKeySize || len(rest) < kl {
 		return 0, "", "", fmt.Errorf("%w: key length out of range", ErrInvalidCommand)
 	}
@@ -247,21 +250,36 @@ func (s *Store) Restore(data []byte) error {
 	if len(data) < len32 {
 		return fmt.Errorf("%w: snapshot too short", ErrInvalidCommand)
 	}
-	n := int(binary.LittleEndian.Uint32(data[:len32]))
+	n := binary.LittleEndian.Uint32(data[:len32])
 	rest := data[len32:]
 
-	items := make(map[string]string, n)
-	for i := 0; i < n; i++ {
+	// Allocation guard: a corrupted count field must not drive a huge
+	// speculative allocation. Each entry needs at least 6 header bytes
+	// (u16 key length + u32 value length), so the count cannot exceed the
+	// remaining input size.
+	maxCount := uint64(len(rest)) / (len16 + len32)
+	if uint64(n) > maxCount {
+		return fmt.Errorf("%w: snapshot entry count %d exceeds input capacity", ErrInvalidCommand, n)
+	}
+
+	items := make(map[string]string, int(n))
+	for i := 0; uint32(i) < n; i++ {
 		if len(rest) < len16 {
 			return fmt.Errorf("%w: snapshot key length truncated", ErrInvalidCommand)
 		}
 		kl := int(binary.LittleEndian.Uint16(rest[:len16]))
 		rest = rest[len16:]
+		if kl == 0 {
+			return fmt.Errorf("%w: snapshot contains empty key", ErrInvalidCommand)
+		}
 		if kl > MaxKeySize || len(rest) < kl {
 			return fmt.Errorf("%w: snapshot key out of range", ErrInvalidCommand)
 		}
 		key := string(rest[:kl])
 		rest = rest[kl:]
+		if !utf8.ValidString(key) {
+			return fmt.Errorf("%w: snapshot key is not valid UTF-8", ErrInvalidCommand)
+		}
 		if len(rest) < len32 {
 			return fmt.Errorf("%w: snapshot value length truncated", ErrInvalidCommand)
 		}
@@ -270,7 +288,11 @@ func (s *Store) Restore(data []byte) error {
 		if vl > MaxValueSize || len(rest) < vl {
 			return fmt.Errorf("%w: snapshot value out of range", ErrInvalidCommand)
 		}
-		items[key] = string(rest[:vl])
+		value := string(rest[:vl])
+		if !utf8.ValidString(value) {
+			return fmt.Errorf("%w: snapshot value is not valid UTF-8", ErrInvalidCommand)
+		}
+		items[key] = value
 		rest = rest[vl:]
 	}
 	if len(rest) != 0 {
