@@ -442,6 +442,6 @@ jobs:
       - name: Run markdownlint-cli2
         run: markdownlint-cli2 "**/*.md" "!node_modules/**"
       - name: Check spelling with typos
-        uses: crate-ci/typos@v1.31.1
+        uses: crate-ci/typos@v1.53.0
       - name: Check README and docs consistency
         run: bash scripts/check-docs.sh
